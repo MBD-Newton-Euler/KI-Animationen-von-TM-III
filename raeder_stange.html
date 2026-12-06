@@ -119,12 +119,17 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
     set(l) { lang = l; try { localStorage.setItem('tm-anim-lang', l); } catch (e) {} this.apply(); },
     apply() {
       document.documentElement.lang = lang;
-      document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = this.t(e.dataset.i18n); });
+      document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = mh(this.t(e.dataset.i18n)); });
       document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       document.title = this.t('doctitle');
       subs.forEach(f => f());
     }
   };
+  // typeset inline maths written as \( ... \) inside ordinary text
+  window.mh = str => String(str).replace(/\\\((.+?)\\\)/g, (m, t) => {
+    try { return katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false }); }
+    catch (e) { return t; }
+  });
   window.L = L;
   document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) L.set(b.dataset.lang); });
 
@@ -158,7 +163,7 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
 
   // slider + number input rows; labels are i18n keys
   window.mkControls = (host, specs, S, onSet) => {
-    host.innerHTML = specs.map(c => `<div class="ctl"><label for="s_${c.k}"><span data-i18n="${c.label}"></span><span class="u">${c.unit || ''}</span></label>` +
+    host.innerHTML = specs.map(c => `<div class="ctl"><label for="s_${c.k}"><span data-i18n="${c.label}"></span><span class="u">${c.unit ? mh('\\(' + c.unit + '\\)') : ''}</span></label>` +
       `<div class="row"><input type="range" id="s_${c.k}" min="${c.min}" max="${c.max}" step="${c.step || 'any'}">` +
       `<input type="number" id="n_${c.k}" min="${c.min}" max="${c.max}" step="${c.nstep || c.step || 'any'}"></div></div>`).join('');
     const sync = () => specs.forEach(c => {
@@ -222,47 +227,47 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
 Object.assign(L.dict.de, {
   doctitle: 'Räder mit Koppelstange – Aufgabe 6.10',
   h1: 'Zwei Räder mit Koppelstange, angetrieben durch ein Moment',
-  sub: 'Rad 1 (Vollscheibe) und Rad 2 (Kreisring, Speichen masselos) sind durch die starre Stange S gekoppelt. Am Rad 1 greift das konstante Moment M an; das Fahrzeug startet aus der Ruhe und rollt ohne Gleiten.',
-  play: 'Start', pause: 'Pause', restart: 'Neustart', jump: 'Zu t = T', task: 'Aufgabenwerte', forces: 'Kräfte anzeigen',
-  d1: 'd₁', d2i: 'd₂ᵢ', d2a: 'd₂ₐ', m1: 'm₁', m2: 'm₂', ms: 'm_S', M: 'M', T: 'T', speed: 'Animationsgeschwindigkeit',
-  energies: 'Energien bei t = ', rows: ['Stange S (Translation)', 'Rad 1 Translation', 'Rad 1 Rotation', 'Rad 2 Translation', 'Rad 2 Rotation', 'Kinetische Energie gesamt', 'Arbeit von M: M·φ₁'],
-  barnote: 'Heller Balken: Wert bei t = T. Die gesamte kinetische Energie ist stets gleich der Arbeit des Moments.',
+  sub: 'Rad 1 (Vollscheibe) und Rad 2 (Kreisring, Speichen masselos) sind durch die starre Stange \\(S\\) gekoppelt. Am Rad 1 greift das konstante Moment \\(M\\) an; das Fahrzeug startet aus der Ruhe und rollt ohne Gleiten.',
+  play: 'Start', pause: 'Pause', restart: 'Neustart', jump: 'Zu \\(t=T\\)', task: 'Aufgabenwerte', forces: 'Kräfte anzeigen',
+  d1: '\\(d_1\\)', d2i: '\\(d_{2i}\\)', d2a: '\\(d_{2a}\\)', m1: '\\(m_1\\)', m2: '\\(m_2\\)', ms: '\\(m_S\\)', M: '\\(M\\)', T: '\\(T\\)', speed: 'Animationsgeschwindigkeit',
+  energies: 'Energien bei', rows: ['Stange \\(S\\) (Translation)', 'Rad 1 Translation', 'Rad 1 Rotation', 'Rad 2 Translation', 'Rad 2 Rotation', 'Kinetische Energie gesamt', 'Arbeit von \\(M\\): \\(M\\,\\varphi_1\\)'],
+  barnote: 'Heller Balken: Wert bei \\(t=T\\). Die gesamte kinetische Energie ist stets gleich der Arbeit des Moments.',
   hJ: 'Radien und Massenträgheitsmomente', hRoll: 'Rollbedingung (kein Gleiten)',
-  hA: 'a) Beschleunigung aus dem Arbeitssatz (Leistungssatz)', hB: 'b) Energien nach T = ',
-  hC: 'c) Kräfte auf die Naben (zeitlich konstant, da a = konst.)', cTxt: 'Freischnitt von Rad 2 und von der Stange:',
-  cDir: 'Stange auf Nabe 1: H₁ nach hinten, V₁ nach unten. Stange auf Nabe 2: H₂ nach vorn, V₂ nach unten.',
+  hA: 'a) Beschleunigung aus dem Arbeitssatz (Leistungssatz)', hB: 'b) Energien nach',
+  hC: 'c) Kräfte auf die Naben (zeitlich konstant, da \\(a=\\text{konst.}\\))', cTxt: 'Freischnitt von Rad 2 und von der Stange:',
+  cDir: 'Stange auf Nabe 1: \\(H_1\\) nach hinten, \\(V_1\\) nach unten. Stange auf Nabe 2: \\(H_2\\) nach vorn, \\(V_2\\) nach unten.',
   hChk: 'Kontrolle: Kräfte am Boden', tot: 'ges', wheel: 'Rad', rod: 'Stange', half: 'halbes Stangengewicht', fwd: 'vorwärts', back: 'rückwärts',
   hud: ['t', 's', 'v', 'a', 'ω'], legend: 'grün: Kräfte der Stange auf die Naben · violett: Bodenkräfte · Radabstand nur zur Darstellung',
-  bad: 'Bitte gültige Werte eingeben (d₂ᵢ < d₂ₐ, alle Größen positiv).',
-  foot: 'Annahmen: Rad 2 als dicker Kreisring, J₂ = ½ m₂ (r₂ₐ² + r₂ᵢ²); Rad 2 rollt auf dem Außendurchmesser. Die Stange ist an den Naben angelenkt und verschiebt sich rein translatorisch; g = 9,81 m/s².'
+  bad: 'Bitte gültige Werte eingeben (\\(d_{2i}<d_{2a}\\), alle Größen positiv).',
+  foot: 'Annahmen: Rad 2 als dicker Kreisring, \\(\\theta_2=\\tfrac{1}{2}\\,m_2\\,(r_{2a}^2+r_{2i}^2)\\); Rad 2 rollt auf dem Außendurchmesser. Die Stange ist an den Naben angelenkt und verschiebt sich rein translatorisch; \\(g=9{,}81\\,\\mathrm{m/s^2}\\). \\(\\theta\\) bezeichnet das Massenträgheitsmoment um die Radachse.'
 });
 Object.assign(L.dict.en, {
   doctitle: 'Coupled wheels – problem 6.10',
   h1: 'Two wheels coupled by a rod, driven by a moment',
-  sub: 'Wheel 1 (solid disc) and wheel 2 (annulus, massless spokes) are coupled by the rigid rod S. A constant moment M acts on wheel 1; the vehicle starts from rest and rolls without slip.',
-  play: 'Play', pause: 'Pause', restart: 'Restart', jump: 'Jump to t = T', task: 'Task values', forces: 'Show forces',
-  d1: 'd₁', d2i: 'd₂ᵢ', d2a: 'd₂ₐ', m1: 'm₁', m2: 'm₂', ms: 'm_S', M: 'M', T: 'T', speed: 'Animation speed',
-  energies: 'Energies at t = ', rows: ['Rod S (translation)', 'Wheel 1 translation', 'Wheel 1 rotation', 'Wheel 2 translation', 'Wheel 2 rotation', 'Total kinetic energy', 'Work of M: M·φ₁'],
-  barnote: 'Light bar: value at t = T. The total kinetic energy always equals the work done by the moment.',
+  sub: 'Wheel 1 (solid disc) and wheel 2 (annulus, massless spokes) are coupled by the rigid rod \\(S\\). A constant moment \\(M\\) acts on wheel 1; the vehicle starts from rest and rolls without slip.',
+  play: 'Play', pause: 'Pause', restart: 'Restart', jump: 'Jump to \\(t=T\\)', task: 'Task values', forces: 'Show forces',
+  d1: '\\(d_1\\)', d2i: '\\(d_{2i}\\)', d2a: '\\(d_{2a}\\)', m1: '\\(m_1\\)', m2: '\\(m_2\\)', ms: '\\(m_S\\)', M: '\\(M\\)', T: '\\(T\\)', speed: 'Animation speed',
+  energies: 'Energies at', rows: ['Rod \\(S\\) (translation)', 'Wheel 1 translation', 'Wheel 1 rotation', 'Wheel 2 translation', 'Wheel 2 rotation', 'Total kinetic energy', 'Work of \\(M\\): \\(M\\,\\varphi_1\\)'],
+  barnote: 'Light bar: value at \\(t=T\\). The total kinetic energy always equals the work done by the moment.',
   hJ: 'Radii and mass moments of inertia', hRoll: 'Rolling condition (no slip)',
-  hA: 'a) Acceleration from the work–energy (power) theorem', hB: 'b) Energies after T = ',
-  hC: 'c) Forces on the hubs (constant in time, since a = const.)', cTxt: 'Free-body diagrams of wheel 2 and of the rod:',
-  cDir: 'Rod on hub 1: H₁ backwards, V₁ downwards. Rod on hub 2: H₂ forwards, V₂ downwards.',
+  hA: 'a) Acceleration from the work–energy (power) theorem', hB: 'b) Energies after',
+  hC: 'c) Forces on the hubs (constant in time, since \\(a=\\text{const.}\\))', cTxt: 'Free-body diagrams of wheel 2 and of the rod:',
+  cDir: 'Rod on hub 1: \\(H_1\\) backwards, \\(V_1\\) downwards. Rod on hub 2: \\(H_2\\) forwards, \\(V_2\\) downwards.',
   hChk: 'Check: forces at the ground', tot: 'tot', wheel: 'Wheel', rod: 'Rod', half: 'half the rod weight', fwd: 'forwards', back: 'backwards',
   hud: ['t', 's', 'v', 'a', 'ω'], legend: 'green: forces of the rod on the hubs · purple: ground forces · wheelbase for illustration only',
-  bad: 'Please enter valid values (d₂ᵢ < d₂ₐ, all quantities positive).',
-  foot: 'Assumptions: wheel 2 as a thick annulus, J₂ = ½ m₂ (r₂ₐ² + r₂ᵢ²); wheel 2 rolls on its outer diameter. The rod is pinned to the hubs and translates; g = 9.81 m/s².'
+  bad: 'Please enter valid values (\\(d_{2i}<d_{2a}\\), all quantities positive).',
+  foot: 'Assumptions: wheel 2 as a thick annulus, \\(\\theta_2=\\tfrac{1}{2}\\,m_2\\,(r_{2a}^2+r_{2i}^2)\\); wheel 2 rolls on its outer diameter. The rod is pinned to the hubs and translates; \\(g=9.81\\,\\mathrm{m/s^2}\\). \\(\\theta\\) denotes the mass moment of inertia about the wheel axis.'
 });
 
 const $ = id => document.getElementById(id), G = 9.81;
 const TASK = { d1: 2, d2i: 1.5, d2a: 2, m1: 10, m2: 7.5, ms: 3.8, M: 28, T: 9, ts: 1 };
 const S = Object.assign({}, TASK);
 const C = [
-  { k: 'd1', label: 'd1', unit: 'm', min: 0.5, max: 4, dec: 3 }, { k: 'm1', label: 'm1', unit: 'kg', min: 1, max: 50, dec: 2 },
-  { k: 'd2i', label: 'd2i', unit: 'm', min: 0.1, max: 3.9, dec: 3 }, { k: 'm2', label: 'm2', unit: 'kg', min: 1, max: 50, dec: 2 },
-  { k: 'd2a', label: 'd2a', unit: 'm', min: 0.5, max: 4, dec: 3 }, { k: 'ms', label: 'ms', unit: 'kg', min: 0.1, max: 30, dec: 2 },
-  { k: 'M', label: 'M', unit: 'Nm', min: 1, max: 100, dec: 2 }, { k: 'T', label: 'T', unit: 's', min: 1, max: 30, dec: 2 },
-  { k: 'ts', label: 'speed', unit: '×', min: 0.25, max: 4, dec: 2 }];
+  { k: 'd1', label: 'd1', unit: '\\mathrm{m}', min: 0.5, max: 4, dec: 3 }, { k: 'm1', label: 'm1', unit: '\\mathrm{kg}', min: 1, max: 50, dec: 2 },
+  { k: 'd2i', label: 'd2i', unit: '\\mathrm{m}', min: 0.1, max: 3.9, dec: 3 }, { k: 'm2', label: 'm2', unit: '\\mathrm{kg}', min: 1, max: 50, dec: 2 },
+  { k: 'd2a', label: 'd2a', unit: '\\mathrm{m}', min: 0.5, max: 4, dec: 3 }, { k: 'ms', label: 'ms', unit: '\\mathrm{kg}', min: 0.1, max: 30, dec: 2 },
+  { k: 'M', label: 'M', unit: '\\mathrm{N\\,m}', min: 1, max: 100, dec: 2 }, { k: 'T', label: 'T', unit: '\\mathrm{s}', min: 1, max: 30, dec: 2 },
+  { k: 'ts', label: 'speed', unit: '\\times', min: 0.25, max: 4, dec: 2 }];
 
 function solve(p) {
   const q = Object.assign({}, p), r1 = p.d1 / 2, ri = p.d2i / 2, ra = p.d2a / 2;
@@ -300,37 +305,37 @@ const unit = u => `\\,\\text{${u}}`;
 function equations() {
   const J = '\\,\\text{kg\\,m}^2', ms2 = '\\,\\tfrac{\\text{m}}{\\text{s}^2}', E = q.end;
   tex('e1', `r_1=\\tfrac{d_1}{2}=${num(q.r1, 3)}${unit('m')},\\quad r_{2i}=\\tfrac{d_{2i}}{2}=${num(q.ri, 3)}${unit('m')},\\quad r_{2a}=\\tfrac{d_{2a}}{2}=${num(q.ra, 3)}${unit('m')}`);
-  tex('e2', `J_1=\\tfrac{1}{2}\\,m_1\\,r_1^2=${num(q.J1, 3)}${J}`);
-  tex('e3', `J_2=\\tfrac{1}{2}\\,m_2\\,(r_{2a}^2+r_{2i}^2)=${num(q.J2, 3)}${J}`);
+  tex('e2', `\\theta_1=\\tfrac{1}{2}\\,m_1\\,r_1^2=${num(q.J1, 3)}${J}`);
+  tex('e3', `\\theta_2=\\tfrac{1}{2}\\,m_2\\,(r_{2a}^2+r_{2i}^2)=${num(q.J2, 3)}${J}`);
   tex('e4', `v=r_1\\,\\omega_1=r_{2a}\\,\\omega_2,\\qquad a=r_1\\,\\dot\\omega_1=r_{2a}\\,\\dot\\omega_2`);
-  tex('a1', `E=\\tfrac{1}{2}(m_1+m_2+m_S)\\,v^2+\\tfrac{1}{2}J_1\\omega_1^2+\\tfrac{1}{2}J_2\\omega_2^2=\\tfrac{1}{2}\\,m_{\\text{red}}\\,v^2`);
+  tex('a1', `E=\\tfrac{1}{2}(m_1+m_2+m_S)\\,v^2+\\tfrac{1}{2}\\theta_1\\omega_1^2+\\tfrac{1}{2}\\theta_2\\omega_2^2=\\tfrac{1}{2}\\,m_{\\text{red}}\\,v^2`);
   tex('a2', `\\dot E=M\\,\\omega_1\\quad\\Rightarrow\\quad m_{\\text{red}}\\,v\\,a=M\\,\\frac{v}{r_1}`);
-  tex('a3', `m_{\\text{red}}=m_1+m_2+m_S+\\frac{J_1}{r_1^2}+\\frac{J_2}{r_{2a}^2}=${num(q.mred, 3)}${unit('kg')}`);
+  tex('a3', `m_{\\text{red}}=m_1+m_2+m_S+\\frac{\\theta_1}{r_1^2}+\\frac{\\theta_2}{r_{2a}^2}=${num(q.mred, 3)}${unit('kg')}`);
   tex('a4', `a=\\frac{M}{r_1\\,m_{\\text{red}}}=\\frac{${numt(q.M, 2)}}{${numt(q.r1, 3)}\\cdot ${num(q.mred, 3)}}=\\mathbf{${num(q.a, 4)}}${ms2}`);
-  $('hB').textContent = L.t('hB') + fmt(S.T, 1) + ' s';
+  $('hB').innerHTML = mh(L.t('hB') + ` \\(T=${num(S.T, 1)}\\,\\mathrm{s}\\)`);
   tex('b1', `v_T=a\\,T=${num(E.v, 3)}\\,\\tfrac{\\text{m}}{\\text{s}},\\quad \\omega_1=\\frac{v_T}{r_1}=${num(E.w1, 3)}\\,\\text{s}^{-1},\\quad \\omega_2=\\frac{v_T}{r_{2a}}=${num(E.w2, 3)}\\,\\text{s}^{-1}`);
   tex('b2', `E_S=\\tfrac{1}{2}\\,m_S\\,v_T^2=\\mathbf{${num(E.ES, 2)}}${unit('J')}`);
-  tex('b3', `E_1=\\tfrac{1}{2}m_1v_T^2+\\tfrac{1}{2}J_1\\omega_1^2=${num(E.E1t, 2)}+${num(E.E1r, 2)}=\\mathbf{${num(E.E1, 2)}}${unit('J')}`);
-  tex('b4', `E_2=\\tfrac{1}{2}m_2v_T^2+\\tfrac{1}{2}J_2\\omega_2^2=${num(E.E2t, 2)}+${num(E.E2r, 2)}=\\mathbf{${num(E.E2, 2)}}${unit('J')}`);
+  tex('b3', `E_1=\\tfrac{1}{2}m_1v_T^2+\\tfrac{1}{2}\\theta_1\\omega_1^2=${num(E.E1t, 2)}+${num(E.E1r, 2)}=\\mathbf{${num(E.E1, 2)}}${unit('J')}`);
+  tex('b4', `E_2=\\tfrac{1}{2}m_2v_T^2+\\tfrac{1}{2}\\theta_2\\omega_2^2=${num(E.E2t, 2)}+${num(E.E2r, 2)}=\\mathbf{${num(E.E2, 2)}}${unit('J')}`);
   tex('b5', `E_{\\text{${L.t('tot')}}}=E_S+E_1+E_2=${num(E.Etot, 2)}${unit('J')}`);
   tex('b6', `W=M\\,\\varphi_1=M\\,\\frac{a\\,T^2}{2\\,r_1}=${num(E.W, 2)}${unit('J')}=E_{\\text{${L.t('tot')}}}\\;\\checkmark`);
   const w2 = L.t('wheel') + '\\ 2', rod = L.t('rod');
-  tex('c1', `\\text{${w2}:}\\quad m_2\\,a=H_2-R_2,\\qquad J_2\\,\\dot\\omega_2=R_2\\,r_{2a}`);
-  tex('c2', `\\Rightarrow\\quad H_2=\\Big(m_2+\\frac{J_2}{r_{2a}^2}\\Big)\\,a=\\mathbf{${num(q.H2, 2)}}${unit('N')}`);
+  tex('c1', `\\text{${w2}:}\\quad m_2\\,a=H_2-R_2,\\qquad \\theta_2\\,\\dot\\omega_2=R_2\\,r_{2a}`);
+  tex('c2', `\\Rightarrow\\quad H_2=\\Big(m_2+\\frac{\\theta_2}{r_{2a}^2}\\Big)\\,a=\\mathbf{${num(q.H2, 2)}}${unit('N')}`);
   tex('c3', `\\text{${rod}:}\\quad m_S\\,a=H_1-H_2\\quad\\Rightarrow\\quad H_1=H_2+m_S\\,a=\\mathbf{${num(q.H1, 2)}}${unit('N')}`);
   tex('c4', `V_1=V_2=\\frac{m_S\\,g}{2}=\\mathbf{${num(q.V, 2)}}${unit('N')}\\quad(\\text{${L.t('half')}})`);
   tex('c5', `|\\vec F_1|=\\sqrt{H_1^2+V_1^2}=\\mathbf{${num(q.F1, 2)}}${unit('N')},\\qquad |\\vec F_2|=\\sqrt{H_2^2+V_2^2}=\\mathbf{${num(q.F2, 2)}}${unit('N')}`);
-  tex('c6', `R_1=\\frac{M}{r_1}-\\frac{J_1\\,a}{r_1^2}=${num(q.R1, 2)}${unit('N')}\\ (\\text{${L.t('fwd')}})`);
-  tex('c6b', `R_2=\\frac{J_2\\,a}{r_{2a}^2}=${num(q.R2, 2)}${unit('N')}\\ (\\text{${L.t('back')}})`);
+  tex('c6', `R_1=\\frac{M}{r_1}-\\frac{\\theta_1\\,a}{r_1^2}=${num(q.R1, 2)}${unit('N')}\\ (\\text{${L.t('fwd')}})`);
+  tex('c6b', `R_2=\\frac{\\theta_2\\,a}{r_{2a}^2}=${num(q.R2, 2)}${unit('N')}\\ (\\text{${L.t('back')}})`);
   tex('c7', `m_1\\,a=R_1-H_1:\\quad ${num(q.m1 * q.a, 3)}${unit('N')}=${num(q.R1 - q.H1, 3)}${unit('N')}\\;\\checkmark`);
 }
 const ECOL = ['#2b2b2b', '#0b5fff', '#7fa8ff', '#d6281f', '#f19a93', '#111', '#c9b400'];
 function bars() {
   const st = state(q, t), E = q.end, keys = ['ES', 'E1t', 'E1r', 'E2t', 'E2r', 'Etot', 'W'], max = Math.max(E.Etot, 1e-9) * 1.02;
-  $('ehead').textContent = L.t('energies') + fmt(t, 2) + ' s';
+  $('ehead').innerHTML = mh(L.t('energies') + ` \\(t=${num(t, 2)}\\,\\mathrm{s}\\)`);
   $('tval').textContent = fmt(t, 2) + ' s';
   const rows = L.t('rows');
-  $('bars').innerHTML = keys.map((k, i) => `<div class="erow"><span>${rows[i]}</span><div class="bar"><i class="end" style="width:${(100 * E[k] / max).toFixed(2)}%"></i><i style="width:${(100 * st[k] / max).toFixed(2)}%;background:${ECOL[i]}"></i></div><span class="val">${fmt(st[k], 2)} J</span></div>`).join('');
+  $('bars').innerHTML = keys.map((k, i) => `<div class="erow"><span>${mh(rows[i])}</span><div class="bar"><i class="end" style="width:${(100 * E[k] / max).toFixed(2)}%"></i><i style="width:${(100 * st[k] / max).toFixed(2)}%;background:${ECOL[i]}"></i></div><span class="val">${fmt(st[k], 2)} J</span></div>`).join('');
 }
 
 // ------------------------------------------------------------------ scene

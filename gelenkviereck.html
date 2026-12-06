@@ -109,12 +109,17 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
     set(l) { lang = l; try { localStorage.setItem('tm-anim-lang', l); } catch (e) {} this.apply(); },
     apply() {
       document.documentElement.lang = lang;
-      document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = this.t(e.dataset.i18n); });
+      document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = mh(this.t(e.dataset.i18n)); });
       document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       document.title = this.t('doctitle');
       subs.forEach(f => f());
     }
   };
+  // typeset inline maths written as \( ... \) inside ordinary text
+  window.mh = str => String(str).replace(/\\\((.+?)\\\)/g, (m, t) => {
+    try { return katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false }); }
+    catch (e) { return t; }
+  });
   window.L = L;
   document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) L.set(b.dataset.lang); });
 
@@ -148,7 +153,7 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
 
   // slider + number input rows; labels are i18n keys
   window.mkControls = (host, specs, S, onSet) => {
-    host.innerHTML = specs.map(c => `<div class="ctl"><label for="s_${c.k}"><span data-i18n="${c.label}"></span><span class="u">${c.unit || ''}</span></label>` +
+    host.innerHTML = specs.map(c => `<div class="ctl"><label for="s_${c.k}"><span data-i18n="${c.label}"></span><span class="u">${c.unit ? mh('\\(' + c.unit + '\\)') : ''}</span></label>` +
       `<div class="row"><input type="range" id="s_${c.k}" min="${c.min}" max="${c.max}" step="${c.step || 'any'}">` +
       `<input type="number" id="n_${c.k}" min="${c.min}" max="${c.max}" step="${c.nstep || c.step || 'any'}"></div></div>`).join('');
     const sync = () => specs.forEach(c => {
@@ -212,54 +217,54 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
 Object.assign(L.dict.de, {
   doctitle: 'Gelenkviereck – Aufgabe 6.6',
   h1: 'Gelenkviereck: Geschwindigkeiten und Beschleunigungen',
-  sub: 'Stange 1 (A–B) wird mit ω₁ und ω̇₁ angetrieben. Gesucht sind ω₂, ω₃, die Beschleunigungen von B und C sowie ω̇₂ und ω̇₃. Positiver Drehsinn: gegen den Uhrzeigersinn.',
-  l1: 'l₁ Stange A–B', l2: 'l₂ Koppel B–C', l3: 'l₃ Schwinge C–D', a: 'a Gestell A–D',
-  w1: 'ω₁', dw1: 'ω̇₁', alpha: 'α Kurbelwinkel', ts: 'Animationsgeschwindigkeit',
-  play: 'Start', pause: 'Pause', taskpos: 'Aufgabenstellung (α = 45°)', reset: 'Alle Aufgabenwerte',
-  show: 'Anzeigen', vel: 'Geschwindigkeiten v_B, v_C', acc: 'Beschleunigungen a_B, a_C', comp: 'Tangential-/Normalanteile',
-  ic: 'Momentanpol der Koppel', angles: 'Winkel α, β, γ', trace: 'Koppelkurve (Mitte BC)',
-  integ: 'ω̇₁ beim Abspielen aufintegrieren', branch: 'Zweite Montagelage (C unter BD)',
-  grOk: 'Grashof erfüllt: s + l ≤ p + q', grNo: 'Grashof nicht erfüllt (s + l > p + q): Stange 1 schwingt zwischen zwei Totlagen hin und her.',
+  sub: 'Stange 1 (\\(A\\)–\\(B\\)) wird mit \\(\\omega_1\\) und \\(\\dot\\omega_1\\) angetrieben. Gesucht sind \\(\\omega_2\\), \\(\\omega_3\\), die Beschleunigungen von \\(B\\) und \\(C\\) sowie \\(\\dot\\omega_2\\) und \\(\\dot\\omega_3\\). Positiver Drehsinn: gegen den Uhrzeigersinn.',
+  l1: '\\(l_1\\) Stange A–B', l2: '\\(l_2\\) Koppel B–C', l3: '\\(l_3\\) Schwinge C–D', a: '\\(a\\) Gestell A–D',
+  w1: '\\(\\omega_1\\)', dw1: '\\(\\dot\\omega_1\\)', alpha: '\\(\\alpha\\) Kurbelwinkel', ts: 'Animationsgeschwindigkeit',
+  play: 'Start', pause: 'Pause', taskpos: 'Aufgabenstellung (\\(\\alpha=45^\\circ\\))', reset: 'Alle Aufgabenwerte',
+  show: 'Anzeigen', vel: 'Geschwindigkeiten \\(\\vec v_B,\\ \\vec v_C\\)', acc: 'Beschleunigungen \\(\\vec a_B,\\ \\vec a_C\\)', comp: 'Tangential-/Normalanteile',
+  ic: 'Momentanpol der Koppel', angles: 'Winkel \\(\\alpha,\\ \\beta,\\ \\gamma\\)', trace: 'Koppelkurve (Mitte \\(BC\\))',
+  integ: '\\(\\dot\\omega_1\\) beim Abspielen aufintegrieren', branch: 'Zweite Montagelage (\\(C\\) unter \\(BD\\))',
+  grOk: 'Grashof erfüllt: \\(s+l\\le p+q\\)', grNo: 'Grashof nicht erfüllt (\\(s+l>p+q\\)): Stange 1 schwingt zwischen zwei Totlagen hin und her.',
   hPos: 'Lage (Schließbedingung)', hA: 'a) Winkelgeschwindigkeiten der Stangen 2 und 3',
-  projA: 'Skalare Multiplikation mit e₃ bzw. e₂ eliminiert jeweils eine Unbekannte:',
-  hB: 'b) Beschleunigung von B und von C', hC: 'c) Winkelbeschleunigungen der Stangen 2 und 3',
-  projC: 'Multiplikation mit e₃ eliminiert ω̇₃, Multiplikation mit e₂ eliminiert ω̇₂:',
+  projA: 'Skalare Multiplikation mit \\(\\vec e_3\\) bzw. \\(\\vec e_2\\) eliminiert jeweils eine Unbekannte:',
+  hB: 'b) Beschleunigung von \\(B\\) und von \\(C\\)', hC: 'c) Winkelbeschleunigungen der Stangen 2 und 3',
+  projC: 'Multiplikation mit \\(\\vec e_3\\) eliminiert \\(\\dot\\omega_3\\), Multiplikation mit \\(\\vec e_2\\) eliminiert \\(\\dot\\omega_2\\):',
   stateTxt: 'Werte für die aktuelle Stellung', taskNote: '– entspricht der Aufgabenstellung',
-  noAssembly: 'Bei diesem α lässt sich das Getriebe nicht schließen (|BD| außerhalb [|l₂ − l₃|, l₂ + l₃]).',
-  dead: 'Totlage: Koppel und Schwinge liegen auf einer Geraden, ω₂ und ω₃ sind hier nicht definiert.',
+  noAssembly: 'Bei diesem \\(\\alpha\\) lässt sich das Getriebe nicht schließen (\\(\\overline{BD}\\notin\\big[\\,|l_2-l_3|,\\ l_2+l_3\\,\\big]\\)).',
+  dead: 'Totlage: Koppel und Schwinge liegen auf einer Geraden, \\(\\omega_2\\) und \\(\\omega_3\\) sind hier nicht definiert.',
   scale: 'grün: Geschwindigkeit · violett: Beschleunigung',
-  foot: 'Schließbedingung einmal bzw. zweimal nach der Zeit abgeleitet, mit e_i = (cos φ_i, sin φ_i) und e_i⊥ = (−sin φ_i, cos φ_i). Winkel: φ₁ = α, φ₂ = β, φ₃ = 180° − γ.'
+  foot: 'Schließbedingung einmal bzw. zweimal nach der Zeit abgeleitet, mit \\(\\vec e_i=(\\cos\\varphi_i,\\ \\sin\\varphi_i)^{T}\\) und \\(\\vec e_i^{\\perp}=(-\\sin\\varphi_i,\\ \\cos\\varphi_i)^{T}\\). Winkel: \\(\\varphi_1=\\alpha,\\ \\varphi_2=\\beta,\\ \\varphi_3=180^\\circ-\\gamma\\).'
 });
 Object.assign(L.dict.en, {
   doctitle: 'Four-bar linkage – problem 6.6',
   h1: 'Four-bar linkage: velocities and accelerations',
-  sub: 'Link 1 (A–B) is driven with ω₁ and ω̇₁. Find ω₂, ω₃, the accelerations of B and C, and ω̇₂, ω̇₃. Counter-clockwise is positive.',
-  l1: 'l₁ link A–B', l2: 'l₂ coupler B–C', l3: 'l₃ rocker C–D', a: 'a ground A–D',
-  w1: 'ω₁', dw1: 'ω̇₁', alpha: 'α crank angle', ts: 'Animation speed',
-  play: 'Play', pause: 'Pause', taskpos: 'Task position (α = 45°)', reset: 'All task values',
-  show: 'Show', vel: 'Velocities v_B, v_C', acc: 'Accelerations a_B, a_C', comp: 'Tangential / normal parts',
-  ic: 'Instantaneous centre of coupler', angles: 'Angles α, β, γ', trace: 'Coupler curve (mid of BC)',
-  integ: 'Integrate ω̇₁ while playing', branch: 'Second assembly (C below BD)',
-  grOk: 'Grashof satisfied: s + l ≤ p + q', grNo: 'Grashof not satisfied (s + l > p + q): link 1 swings back and forth between two dead-centre positions.',
+  sub: 'Link 1 (\\(A\\)–\\(B\\)) is driven with \\(\\omega_1\\) and \\(\\dot\\omega_1\\). Find \\(\\omega_2\\), \\(\\omega_3\\), the accelerations of \\(B\\) and \\(C\\), and \\(\\dot\\omega_2\\), \\(\\dot\\omega_3\\). Counter-clockwise is positive.',
+  l1: '\\(l_1\\) link A–B', l2: '\\(l_2\\) coupler B–C', l3: '\\(l_3\\) rocker C–D', a: '\\(a\\) ground A–D',
+  w1: '\\(\\omega_1\\)', dw1: '\\(\\dot\\omega_1\\)', alpha: '\\(\\alpha\\) crank angle', ts: 'Animation speed',
+  play: 'Play', pause: 'Pause', taskpos: 'Task position (\\(\\alpha=45^\\circ\\))', reset: 'All task values',
+  show: 'Show', vel: 'Velocities \\(\\vec v_B,\\ \\vec v_C\\)', acc: 'Accelerations \\(\\vec a_B,\\ \\vec a_C\\)', comp: 'Tangential / normal parts',
+  ic: 'Instantaneous centre of coupler', angles: 'Angles \\(\\alpha,\\ \\beta,\\ \\gamma\\)', trace: 'Coupler curve (mid of \\(BC\\))',
+  integ: 'Integrate \\(\\dot\\omega_1\\) while playing', branch: 'Second assembly (\\(C\\) below \\(BD\\))',
+  grOk: 'Grashof satisfied: \\(s+l\\le p+q\\)', grNo: 'Grashof not satisfied (\\(s+l>p+q\\)): link 1 swings back and forth between two dead-centre positions.',
   hPos: 'Position (loop closure)', hA: 'a) Angular velocities of links 2 and 3',
-  projA: 'A dot product with e₃ or e₂ removes one unknown each:',
-  hB: 'b) Acceleration of B and of C', hC: 'c) Angular accelerations of links 2 and 3',
-  projC: 'A dot product with e₃ removes ω̇₃, a dot product with e₂ removes ω̇₂:',
+  projA: 'A dot product with \\(\\vec e_3\\) or \\(\\vec e_2\\) removes one unknown each:',
+  hB: 'b) Acceleration of \\(B\\) and of \\(C\\)', hC: 'c) Angular accelerations of links 2 and 3',
+  projC: 'A dot product with \\(\\vec e_3\\) removes \\(\\dot\\omega_3\\), a dot product with \\(\\vec e_2\\) removes \\(\\dot\\omega_2\\):',
   stateTxt: 'Values for the current position', taskNote: '– this is the task position',
-  noAssembly: 'The linkage cannot be closed at this α (|BD| outside [|l₂ − l₃|, l₂ + l₃]).',
-  dead: 'Dead-centre position: coupler and rocker are in line, ω₂ and ω₃ are not defined here.',
+  noAssembly: 'The linkage cannot be closed at this \\(\\alpha\\) (\\(\\overline{BD}\\notin\\big[\\,|l_2-l_3|,\\ l_2+l_3\\,\\big]\\)).',
+  dead: 'Dead-centre position: coupler and rocker are in line, \\(\\omega_2\\) and \\(\\omega_3\\) are not defined here.',
   scale: 'green: velocity · purple: acceleration',
-  foot: 'Loop closure differentiated once and twice with respect to time, with e_i = (cos φ_i, sin φ_i) and e_i⊥ = (−sin φ_i, cos φ_i). Angles: φ₁ = α, φ₂ = β, φ₃ = 180° − γ.'
+  foot: 'Loop closure differentiated once and twice with respect to time, with \\(\\vec e_i=(\\cos\\varphi_i,\\ \\sin\\varphi_i)^{T}\\) and \\(\\vec e_i^{\\perp}=(-\\sin\\varphi_i,\\ \\cos\\varphi_i)^{T}\\). Angles: \\(\\varphi_1=\\alpha,\\ \\varphi_2=\\beta,\\ \\varphi_3=180^\\circ-\\gamma\\).'
 });
 
 const $ = id => document.getElementById(id);
 const TASK = { l1: 5, l2: 4, l3: 5, a: 9.5, w1: 0.4, dw1: 0.3, alpha: 45, ts: 1 };
 const S = Object.assign({}, TASK);
 const C = [
-  { k: 'l1', label: 'l1', unit: 'm', min: 1, max: 10, dec: 2 }, { k: 'l2', label: 'l2', unit: 'm', min: 1, max: 10, dec: 2 },
-  { k: 'l3', label: 'l3', unit: 'm', min: 1, max: 10, dec: 2 }, { k: 'a', label: 'a', unit: 'm', min: 1, max: 15, dec: 2 },
-  { k: 'w1', label: 'w1', unit: '1/s', min: -2, max: 2 }, { k: 'dw1', label: 'dw1', unit: '1/s²', min: -2, max: 2 },
-  { k: 'alpha', label: 'alpha', unit: '°', min: -180, max: 180, dec: 2 }, { k: 'ts', label: 'ts', unit: '×', min: 0.1, max: 5, dec: 2 }];
+  { k: 'l1', label: 'l1', unit: '\\mathrm{m}', min: 1, max: 10, dec: 2 }, { k: 'l2', label: 'l2', unit: '\\mathrm{m}', min: 1, max: 10, dec: 2 },
+  { k: 'l3', label: 'l3', unit: '\\mathrm{m}', min: 1, max: 10, dec: 2 }, { k: 'a', label: 'a', unit: '\\mathrm{m}', min: 1, max: 15, dec: 2 },
+  { k: 'w1', label: 'w1', unit: '\\mathrm{s^{-1}}', min: -2, max: 2 }, { k: 'dw1', label: 'dw1', unit: '\\mathrm{s^{-2}}', min: -2, max: 2 },
+  { k: 'alpha', label: 'alpha', unit: '{}^\\circ', min: -180, max: 180, dec: 2 }, { k: 'ts', label: 'ts', unit: '\\times', min: 0.1, max: 5, dec: 2 }];
 const opt = id => $(id).checked;
 const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
 
@@ -307,16 +312,16 @@ $('reset').addEventListener('click', () => { Object.assign(S, TASK); $('branch')
 function equations() {
   const l1 = S.l1, l2 = S.l2, l3 = S.l3, a = S.a;
   const Ls = [l1, l2, l3, a].sort((x, y) => x - y);
-  $('grashof').textContent = Ls[0] + Ls[3] <= Ls[1] + Ls[2] ? L.t('grOk') : L.t('grNo');
+  $('grashof').innerHTML = mh(Ls[0] + Ls[3] <= Ls[1] + Ls[2] ? L.t('grOk') : L.t('grNo'));
   const r = cur();
   const isTask = ['l1', 'l2', 'l3', 'a', 'dw1'].every(k => Math.abs(S[k] - TASK[k]) < 1e-9) && Math.abs(S.w1 - TASK.w1) < 1e-9 && Math.abs(S.alpha - 45) < 1e-6 && !opt('branch');
-  $('state').innerHTML = `<b>${L.t('stateTxt')}</b>: α = ${fmt(S.alpha, 2)}°, ω₁ = ${fmt(S.w1, 3)} 1/s, ω̇₁ = ${fmt(S.dw1, 3)} 1/s² ${isTask ? '<span class="ok">' + L.t('taskNote') + '</span>' : ''}`;
+  $('state').innerHTML = `<b>${L.t('stateTxt')}</b>: ` + mh(`\\(\\alpha=${num(S.alpha, 2)}^\\circ,\\quad \\omega_1=${num(S.w1, 3)}\\,\\mathrm{s^{-1}},\\quad \\dot\\omega_1=${num(S.dw1, 3)}\\,\\mathrm{s^{-2}}\\)`) + ` ${isTask ? '<span class=\"ok\">' + L.t('taskNote') + '</span>' : ''}`;
   const ids = ['ePos1', 'ePos2', 'ePos3', 'ePos4', 'eA1', 'eA2', 'eA3', 'eB1', 'eB2', 'eB2b', 'eB3', 'eB3b', 'eB4', 'eC1', 'eC2', 'eC2b', 'eC3', 'eC3b'];
   tex('ePos1', 'l_1\\vec e_1+l_2\\vec e_2=a\\,\\vec e_x+l_3\\vec e_3');
   tex('ePos2', '\\vec e_i=\\begin{pmatrix}\\cos\\varphi_i\\\\ \\sin\\varphi_i\\end{pmatrix},\\qquad \\vec e_i^{\\perp}=\\begin{pmatrix}-\\sin\\varphi_i\\\\ \\cos\\varphi_i\\end{pmatrix}');
   if (!r || r.singular) {
     ids.slice(2).forEach(id => { $(id).textContent = ''; });
-    $('ePos3').textContent = r ? L.t('dead') : L.t('noAssembly');
+    $('ePos3').innerHTML = mh(r ? L.t('dead') : L.t('noAssembly'));
     return;
   }
   const p1 = deg(r.p1), p2 = deg(r.p2), p3 = deg(r.p3), U = '\\,\\text{s}^{-1}', U2 = '\\,\\text{s}^{-2}', Ua = '\\,\\tfrac{\\text{m}}{\\text{s}^2}';

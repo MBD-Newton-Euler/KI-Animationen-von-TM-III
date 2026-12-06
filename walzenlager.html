@@ -111,12 +111,17 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
     set(l) { lang = l; try { localStorage.setItem('tm-anim-lang', l); } catch (e) {} this.apply(); },
     apply() {
       document.documentElement.lang = lang;
-      document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = this.t(e.dataset.i18n); });
+      document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = mh(this.t(e.dataset.i18n)); });
       document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       document.title = this.t('doctitle');
       subs.forEach(f => f());
     }
   };
+  // typeset inline maths written as \( ... \) inside ordinary text
+  window.mh = str => String(str).replace(/\\\((.+?)\\\)/g, (m, t) => {
+    try { return katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false }); }
+    catch (e) { return t; }
+  });
   window.L = L;
   document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) L.set(b.dataset.lang); });
 
@@ -150,7 +155,7 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
 
   // slider + number input rows; labels are i18n keys
   window.mkControls = (host, specs, S, onSet) => {
-    host.innerHTML = specs.map(c => `<div class="ctl"><label for="s_${c.k}"><span data-i18n="${c.label}"></span><span class="u">${c.unit || ''}</span></label>` +
+    host.innerHTML = specs.map(c => `<div class="ctl"><label for="s_${c.k}"><span data-i18n="${c.label}"></span><span class="u">${c.unit ? mh('\\(' + c.unit + '\\)') : ''}</span></label>` +
       `<div class="row"><input type="range" id="s_${c.k}" min="${c.min}" max="${c.max}" step="${c.step || 'any'}">` +
       `<input type="number" id="n_${c.k}" min="${c.min}" max="${c.max}" step="${c.nstep || c.step || 'any'}"></div></div>`).join('');
     const sync = () => specs.forEach(c => {
@@ -214,13 +219,13 @@ h3{font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mute)}
 Object.assign(L.dict.de, {
   doctitle: 'Walzenlager – Kinematik',
   h1: 'Walzenlager: Rollen ohne Gleiten',
-  sub: 'Innen- und Außenring drehen sich mit ω₁ und ω₂ (positiv gegen den Uhrzeigersinn). Die gelbe Walze zeigt die Geschwindigkeitsverteilung und den Momentanpol P.',
-  r1: 'r₁ Laufbahn Innenring', r2: 'r₂ Laufbahn Außenring', w1: 'ω₁ Innenring', w2: 'ω₂ Außenring',
+  sub: 'Innen- und Außenring drehen sich mit \\(\\omega_1\\) und \\(\\omega_2\\) (positiv gegen den Uhrzeigersinn). Die gelbe Walze zeigt die Geschwindigkeitsverteilung und den Momentanpol \\(P\\).',
+  r1: '\\(r_1\\) Laufbahn Innenring', r2: '\\(r_2\\) Laufbahn Außenring', w1: '\\(\\omega_1\\) Innenring', w2: '\\(\\omega_2\\) Außenring',
   n: 'Anzahl der Walzen', ts: 'Animationsgeschwindigkeit',
   play: 'Start', pause: 'Pause', reset: 'Zurücksetzen', trans: 'Reine Translation einstellen',
   presets: 'Voreinstellungen', p1: 'Außenring fest', p2: 'Innenring fest', p3: 'Gegenläufig',
   frame: 'Bezugssystem', fFix: 'Ruhend (absolut)', fCage: 'Käfig (mitrotierend)',
-  show: 'Anzeigen', vec: 'Geschwindigkeitsvektoren', dist: 'Geschwindigkeitsverteilung', pole: 'Momentanpol P', trace: 'Bahn eines Walzenpunkts',
+  show: 'Anzeigen', vec: 'Geschwindigkeitsvektoren', dist: 'Geschwindigkeitsverteilung', pole: 'Momentanpol \\(P\\)', trace: 'Bahn eines Walzenpunkts',
   hGeo: 'Geometrie', hRoll: 'Rollbedingung (kein Gleiten)',
   hA: 'a) Absolutgeschwindigkeit der Walzenmittelpunkte', cageTxt: 'Damit dreht sich der Käfig mit',
   hB: 'b) Drehgeschwindigkeit der Walzen', hC: 'c) Drehzahlverhältnis für reine Translation',
@@ -229,18 +234,18 @@ Object.assign(L.dict.de, {
   notPure: 'Beide Ringe müssen im gleichen Sinn drehen, der Innenring schneller.',
   fixedFrame: 'Ruhendes System', cageFrame: 'Käfigsystem, ω_K = ', infP: 'Reine Translation: P im Unendlichen',
   sense: 'Drehsinn: ',
-  foot: 'Vorzeichen: gegen den Uhrzeigersinn positiv. Radien in mm, Winkelgeschwindigkeiten in 1/s. Die Geschwindigkeit ist über den Walzendurchmesser linear verteilt; die Kontaktpunkte haben die Geschwindigkeit der jeweiligen Laufbahn.'
+  foot: 'Vorzeichen: gegen den Uhrzeigersinn positiv. Radien in \\(\\mathrm{mm}\\), Winkelgeschwindigkeiten in \\(\\mathrm{s^{-1}}\\). Die Geschwindigkeit ist über den Walzendurchmesser linear verteilt; die Kontaktpunkte haben die Geschwindigkeit der jeweiligen Laufbahn.'
 });
 Object.assign(L.dict.en, {
   doctitle: 'Roller bearing kinematics',
   h1: 'Roller bearing: rolling without slip',
-  sub: 'Inner and outer ring turn with ω₁ and ω₂ (counter-clockwise positive). The yellow roller shows the velocity distribution and the instantaneous centre P.',
-  r1: 'r₁ inner raceway', r2: 'r₂ outer raceway', w1: 'ω₁ inner ring', w2: 'ω₂ outer ring',
+  sub: 'Inner and outer ring turn with \\(\\omega_1\\) and \\(\\omega_2\\) (counter-clockwise positive). The yellow roller shows the velocity distribution and the instantaneous centre \\(P\\).',
+  r1: '\\(r_1\\) inner raceway', r2: '\\(r_2\\) outer raceway', w1: '\\(\\omega_1\\) inner ring', w2: '\\(\\omega_2\\) outer ring',
   n: 'Number of rollers', ts: 'Animation speed',
   play: 'Play', pause: 'Pause', reset: 'Reset', trans: 'Set pure translation',
   presets: 'Presets', p1: 'Outer ring fixed', p2: 'Inner ring fixed', p3: 'Counter-rotating',
   frame: 'Reference frame', fFix: 'Fixed (absolute)', fCage: 'Cage (rotating)',
-  show: 'Show', vec: 'Velocity vectors', dist: 'Velocity distribution', pole: 'Instantaneous centre P', trace: 'Path of a roller point',
+  show: 'Show', vec: 'Velocity vectors', dist: 'Velocity distribution', pole: 'Instantaneous centre \\(P\\)', trace: 'Path of a roller point',
   hGeo: 'Geometry', hRoll: 'Rolling condition (no slip)',
   hA: 'a) Absolute velocity of the roller centres', cageTxt: 'So the cage rotates with',
   hB: 'b) Angular velocity of the rollers', hC: 'c) Speed ratio for pure translation',
@@ -249,18 +254,18 @@ Object.assign(L.dict.en, {
   notPure: 'Both rings must turn in the same sense, the inner ring faster.',
   fixedFrame: 'Fixed frame', cageFrame: 'Cage frame, ω_K = ', infP: 'Pure translation: P at infinity',
   sense: 'Sense of rotation: ',
-  foot: 'Sign convention: counter-clockwise positive. Radii in mm, angular velocities in 1/s. The velocity is linear across the roller diameter; the contact points move with the raceways.'
+  foot: 'Sign convention: counter-clockwise positive. Radii in \\(\\mathrm{mm}\\), angular velocities in \\(\\mathrm{s^{-1}}\\). The velocity is linear across the roller diameter; the contact points move with the raceways.'
 });
 
 const $ = id => document.getElementById(id);
 const S = { r1: 40, r2: 70, w1: 2, w2: 0.5, n: 6, ts: 1, frame: 'fixed', vec: true, dist: true, pole: true, trace: false };
 const C = [
-  { k: 'r1', label: 'r1', unit: 'mm', min: 10, max: 120, step: 1, dec: 0 },
-  { k: 'r2', label: 'r2', unit: 'mm', min: 20, max: 160, step: 1, dec: 0 },
-  { k: 'w1', label: 'w1', unit: '1/s', min: -6, max: 6 },
-  { k: 'w2', label: 'w2', unit: '1/s', min: -6, max: 6 },
+  { k: 'r1', label: 'r1', unit: '\\mathrm{mm}', min: 10, max: 120, step: 1, dec: 0 },
+  { k: 'r2', label: 'r2', unit: '\\mathrm{mm}', min: 20, max: 160, step: 1, dec: 0 },
+  { k: 'w1', label: 'w1', unit: '\\mathrm{s^{-1}}', min: -6, max: 6 },
+  { k: 'w2', label: 'w2', unit: '\\mathrm{s^{-1}}', min: -6, max: 6 },
   { k: 'n', label: 'n', unit: '', min: 3, max: 12, step: 1, dec: 0 },
-  { k: 'ts', label: 'ts', unit: '×', min: 0.1, max: 3, dec: 2 }];
+  { k: 'ts', label: 'ts', unit: '\\times', min: 0.1, max: 3, dec: 2 }];
 const K = () => { const { r1, r2, w1, w2 } = S; const rho = (r2 - r1) / 2, rm = (r1 + r2) / 2, v1 = w1 * r1, v2 = w2 * r2, vm = (v1 + v2) / 2, wW = (v2 - v1) / (r2 - r1); return { rho, rm, v1, v2, vm, wW, wK: vm / rm }; };
 const nmax = () => { const { rho, rm } = K(); return clamp(Math.floor(Math.PI / Math.asin(Math.min(1, rho * 1.06 / rm))), 3, 12); };
 let trace = [];
